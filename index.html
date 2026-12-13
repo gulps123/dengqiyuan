@@ -1,204 +1,525 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的网站</title>
-    <style>
-        * {margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
-        body {
-            transition: background 0.6s ease;
-            background: #1a1a2e;
-            color:#fff;
-            min-height:100vh;
-        }
-        .container {max-width:1100px;margin:0 auto;padding:20px;}
-        header {text-align:center;padding:40px 0;}
-        h1 {font-size:32px;margin-bottom:10px;}
-        .subtitle {opacity:0.8;}
-        .card {
-            background:rgba(255,255,255,0.08);
-            border-radius:16px;
-            padding:24px;
-            margin:20px 0;
-            backdrop-filter:blur(6px);
-        }
-        .btn {
-            padding:10px 18px;
-            border:none;
-            border-radius:8px;
-            cursor:pointer;
-            margin:5px;
-            transition:0.2s;
-        }
-        .btn-primary {background:#4f46e5;color:#fff;}
-        .btn-primary:hover {background:#4338ca;transform:scale(1.02);}
-        .btn-success {background:#10b981;color:#fff;}
-        .btn-warning {background:#f59e0b;color:#000;}
-        .wallpaper-list {
-            display:grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px,1fr));
-            gap:12px;
-            margin-top:15px;
-        }
-        .wp-item {
-            height:80px;
-            border-radius:10px;
-            cursor:pointer;
-            border:2px solid transparent;
-            transition:0.2s;
-        }
-        .wp-item:hover {border-color:#fff;transform:scale(1.03);}
-        .animate-box {
-            width:120px;height:120px;
-            background:#4f46e5;
-            border-radius:12px;
-            margin:20px 0;
-            animation: moveBox 3s infinite alternate ease-in-out;
-        }
-        @keyframes moveBox {
-            0% {transform:translateX(0) rotate(0deg);}
-            100% {transform:translateX(120px) rotate(180deg);}
-        }
-        .game-area {
-            background:rgba(0,0,0,0.25);
-            border-radius:12px;
-            padding:16px;
-            margin-top:10px;
-        }
-        #targetCanvas {
-            width:100%;
-            height:260px;
-            background:#00000044;
-            border-radius:10px;
-            cursor:crosshair;
-        }
-        .form-item {margin:12px 0;}
-        input,textarea {
-            width:100%;
-            padding:10px;border-radius:8px;border:1px solid #333;
-            background:rgba(255,255,255,0.05);
-            color:#fff;
-            font-size:14px;
-        }
-        .contact {margin-top:10px;color:#e5e7eb;}
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的个人网站</title>
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
+    :root {
+      --bg:#1a1a2e;
+      --text:#eee;
+      --card:#252542;
+      --border:#333;
+      --accent:#6c8cff;
+    }
+    .light {
+      --bg:#f4f7ff;
+      --text:#222;
+      --card:#ffffff;
+      --border:#ddd;
+      --accent:#4466ff;
+    }
+    body {background:var(--bg);color:var(--text);transition:0.3s;min-height:100vh;}
+    canvas {position:fixed;top:0;left:0;z-index:0;pointer-events:none;}
+    header {position:relative;z-index:1;padding:40px 20px;text-align:center;}
+    h1 {font-size:42px;margin-bottom:8px;}
+    .subtitle {color:#aaa;}
+    nav {position:sticky;top:0;z-index:10;background:rgba(0,0,0,0.2);backdrop-filter:blur(6px);padding:12px 10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+    .light nav {background:rgba(255,255,255,0.6);}
+    nav button {background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:8px;cursor:pointer;transition:0.2s;}
+    nav button:hover {background:var(--accent);color:white;}
+    .container {position:relative;z-index:1;padding:20px;max-width:1100px;margin:0 auto;}
+    .card {background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:24px;box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+    .card h2 {margin-bottom:16px;font-size:24px;display:flex;align-items:center;gap:8px;}
+    .wallpaper-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:12px;}
+    .wp-item {height:100px;border-radius:12px;cursor:pointer;border:2px solid transparent;transition:0.2s;}
+    .wp-item:hover {transform:scale(1.03);border-color:var(--accent);}
+    .control-row {display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;}
+    input,textarea,select {width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;margin:6px 0;}
+    .btn {background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;margin:4px;}
+    .btn:hover {opacity:0.9;}
+    .game-wrap {display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;}
+    .game-canvas {background:#000;border-radius:12px;display:block;margin:8px 0;}
+    .grid2048 {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:320px;height:320px;}
+    .cell {background:#333;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;}
+    .msg-item {border-bottom:1px solid var(--border);padding:8px 0;}
+    .quote-box {font-size:20px;text-align:center;padding:20px;min-height:80px;}
+    .stat {text-align:center;color:#888;margin-top:10px;}
+    @media (max-width:600px) {h1{font-size:30px;}}
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>我的个人网站</h1>
-            <div class="subtitle">独立思考 · 探索成长</div>
-        </header>
+  <!-- 粒子画布 -->
+  <canvas id="particleCanvas"></canvas>
+  <!-- 飘落画布 -->
+  <canvas id="fallCanvas"></canvas>
 
-        <!-- 壁纸切换区域 -->
-        <div class="card">
-            <h3>🖼️ 更换壁纸</h3>
-            <div class="wallpaper-list">
-                <div class="wp-item" style="background:#1a1a2e;" onclick="setWallpaper('#1a1a2e')"></div>
-                <div class="wp-item" style="background:#0f172a;" onclick="setWallpaper('#0f172a')"></div>
-                <div class="wp-item" style="background:#111827;" onclick="setWallpaper('#111827')"></div>
-                <div class="wp-item" style="background:#1e293b;" onclick="setWallpaper('#1e293b')"></div>
-                <div class="wp-item" style="background:#062929;" onclick="setWallpaper('#062929')"></div>
-                <div class="wp-item" style="background:#2b1b2b;" onclick="setWallpaper('#2b1b2b')"></div>
-            </div>
-            <p style="margin-top:8px;font-size:13px;opacity:0.7">点击色块切换背景壁纸</p>
-        </div>
+  <header>
+    <h1>我的个人网站</h1>
+    <div class="subtitle">独立思考 · 探索成长</div>
+    <div class="stat">访问次数：<span id="visitCount">0</span></div>
+  </header>
 
-        <!-- 动画区域 -->
-        <div class="card">
-            <h3>✨ 动画演示</h3>
-            <div class="animate-box"></div>
-            <p>方块正在自动移动旋转，循环播放动画</p>
-        </div>
+  <nav>
+    <button onclick="showSection('home')">🏠 首页</button>
+    <button onclick="showSection('wallpaper')">🖼️ 壁纸</button>
+    <button onclick="showSection('effect')">✨ 特效</button>
+    <button onclick="showSection('games')">🎮 游戏</button>
+    <button onclick="showSection('note')">📒 记事本</button>
+    <button onclick="showSection('quote')">📜 名言</button>
+    <button onclick="showSection('countdown')">⏱ 倒计时</button>
+    <button onclick="showSection('message')">📝 留言</button>
+    <button onclick="showSection('music')">🎵 音乐</button>
+    <button onclick="toggleTheme()">🌓 主题</button>
+  </nav>
 
-        <!-- 打靶小游戏 -->
-        <div class="card">
-            <h3>🎯 打靶小游戏</h3>
-            <div class="game-area">
-                <canvas id="targetCanvas"></canvas>
-                <div style="margin-top:10px;">
-                    <button class="btn btn-success" onclick="resetGame()">重新开始</button>
-                    <span style="margin-left:15px">得分：<span id="score">0</span></span>
-                </div>
-            </div>
-        </div>
+  <div class="container">
+    <!-- 首页：打字机自我陈述 -->
+    <section id="home" class="card">
+      <h2>📖 自我陈述</h2>
+      <div id="typeText"></div>
+    </section>
 
-        <!-- 留言表单 -->
-        <div class="card">
-            <h3>📩 联系我</h3>
-            <div class="contact">邮箱：2154069092@qq.com</div>
-            <div class="form-item">
-                <input type="text" placeholder="你的名字">
-            </div>
-            <div class="form-item">
-                <textarea rows="4" placeholder="写下留言"></textarea>
-            </div>
-            <button class="btn btn-primary" onclick="alert('留言已准备发送，将唤起邮箱')">发送留言</button>
-        </div>
-    </div>
+    <!-- 更换壁纸 -->
+    <section id="wallpaper" class="card" style="display:none">
+      <h2>🖼️ 更换壁纸</h2>
+      <p>点击色块切换页面背景</p>
+      <div class="wallpaper-grid">
+        <div class="wp-item" style="background:#1a1a2e" onclick="setBg('#1a1a2e')"></div>
+        <div class="wp-item" style="background:#16213e" onclick="setBg('#16213e')"></div>
+        <div class="wp-item" style="background:#0f3460" onclick="setBg('#0f3460')"></div>
+        <div class="wp-item" style="background:#1b263b" onclick="setBg('#1b263b')"></div>
+        <div class="wp-item" style="background:#042940" onclick="setBg('#042940')"></div>
+        <div class="wp-item" style="background:#2b2d42" onclick="setBg('#2b2d42')"></div>
+        <div class="wp-item" style="background:#112f41" onclick="setBg('#112f41')"></div>
+        <div class="wp-item" style="background:#201a35" onclick="setBg('#201a35')"></div>
+      </div>
+    </section>
+
+    <!-- 特效开关 -->
+    <section id="effect" class="card" style="display:none">
+      <h2>✨ 动画特效</h2>
+      <div class="control-row">
+        <button class="btn" onclick="toggleParticle()">切换粒子背景</button>
+        <button class="btn" onclick="toggleFall('snow')">雪花飘落</button>
+        <button class="btn" onclick="toggleFall('sakura')">樱花飘落</button>
+        <button class="btn" onclick="stopFall">关闭飘落</button>
+      </div>
+      <p style="margin-top:10px;color:#888">粒子：鼠标移动会跟随；飘落特效会占用一点性能，手机卡顿可以关掉</p>
+    </section>
+
+    <!-- 游戏合集 -->
+    <section id="games" class="card" style="display:none">
+      <h2>🎮 游戏合集</h2>
+      <div class="control-row">
+        <button class="btn" onclick="showGame('target')">打靶</button>
+        <button class="btn" onclick="showGame('snake')">贪吃蛇</button>
+        <button class="btn" onclick="showGame('2048')">2048</button>
+        <button class="btn" onclick="showGame('apple')">接苹果</button>
+        <button class="btn" onclick="showGame('match')">消消乐</button>
+      </div>
+
+      <!-- 打靶 -->
+      <div id="game-target" style="display:none;margin-top:12px">
+        <h3>🎯 打靶游戏 分数：<span id="targetScore">0</span></h3>
+        <canvas id="targetCanvas" width="400" height="300" class="game-canvas"></canvas>
+        <button class="btn" onclick="resetTarget()">重置</button>
+      </div>
+
+      <!-- 贪吃蛇 -->
+      <div id="game-snake" style="display:none;margin-top:12px">
+        <h3>🐍 贪吃蛇 分数：<span id="snakeScore">0</span></h3>
+        <canvas id="snakeCanvas" width="320" height="320" class="game-canvas"></canvas>
+        <p>方向键控制</p>
+        <button class="btn" onclick="initSnake()">重新开始</button>
+      </div>
+
+      <!-- 2048 -->
+      <div id="game-2048" style="display:none;margin-top:12px">
+        <h3>🔢 2048</h3>
+        <div class="grid2048" id="grid2048"></div>
+        <p>方向键滑动合并</p>
+        <button class="btn" onclick="init2048()">重置</button>
+      </div>
+
+      <!-- 接苹果 -->
+      <div id="game-apple" style="display:none;margin-top:12px">
+        <h3>🍎 接苹果 分数：<span id="appleScore">0</span></h3>
+        <canvas id="appleCanvas" width="400" height="300" class="game-canvas"></canvas>
+        <p>← → 移动挡板</p>
+        <button class="btn" onclick="resetApple()">重置</button>
+      </div>
+
+      <!-- 消消乐 -->
+      <div id="game-match" style="display:none;margin-top:12px">
+        <h3>💥 简易消消乐</h3>
+        <div id="matchBoard" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:300px;"></div>
+        <button class="btn" onclick="initMatch()">重置</button>
+      </div>
+    </section>
+
+    <!-- 记事本 -->
+    <section id="note" class="card" style="display:none">
+      <h2>📒 记事本</h2>
+      <textarea id="noteText" rows="10" placeholder="在这里写笔记，自动保存"></textarea>
+      <div class="control-row">
+        <button class="btn" onclick="saveNote()">保存</button>
+        <button class="btn" onclick="clearNote()">清空</button>
+      </div>
+    </section>
+
+    <!-- 随机名言 -->
+    <section id="quote" class="card" style="display:none">
+      <h2>📜 随机名言</h2>
+      <div class="quote-box" id="quoteBox"></div>
+      <div style="text-align:center">
+        <button class="btn" onclick="getQuote()">换一句</button>
+      </div>
+    </section>
+
+    <!-- 倒计时 -->
+    <section id="countdown" class="card" style="display:none">
+      <h2>⏱ 倒计时</h2>
+      <input type="datetime-local" id="countdownTime">
+      <button class="btn" onclick="startCountdown()">开始倒计时</button>
+      <div style="font-size:22px;text-align:center;margin-top:16px">
+        <div id="countShow">请选择目标时间</div>
+      </div>
+    </section>
+
+    <!-- 留言板 -->
+    <section id="message" class="card" style="display:none">
+      <h2>📝 留言板</h2>
+      <input id="msgName" placeholder="你的昵称">
+      <textarea id="msgContent" rows="4" placeholder="写下留言"></textarea>
+      <button class="btn" onclick="addMessage()">提交留言</button>
+      <div id="msgList" style="margin-top:16px;"></div>
+      <p style="color:#888;font-size:13px">提示：留言仅保存在本机浏览器</p>
+      <br>
+      <a href="mailto:2154069092@qq.com" class="btn">📧 发送邮件给我</a>
+    </section>
+
+    <!-- 音乐播放器 -->
+    <section id="music" class="card" style="display:none">
+      <h2>🎵 音乐播放器</h2>
+      <audio id="audioPlayer" controls>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+      
+      <p style="margin-top:8px;color:#888">上面是示例音乐，你可以替换代码里的音频地址</p>
+    </section>
+  </div>
 
 <script>
-    // 壁纸切换
-    function setWallpaper(color) {
-        document.body.style.background = color;
-        localStorage.setItem("bgColor", color);
-    }
-    // 读取上次保存的壁纸
-    const savedBg = localStorage.getItem("bgColor");
-    if(savedBg) document.body.style.background = savedBg;
+// ========== 基础初始化 ==========
+// 访问统计
+function countVisit(){
+  let cnt = localStorage.getItem("visitCount") || 0;
+  cnt = Number(cnt)+1;
+  localStorage.setItem("visitCount",cnt);
+  document.getElementById("visitCount").innerText = cnt;
+}
+countVisit();
 
-    // 打靶游戏
-    const canvas = document.getElementById("targetCanvas");
-    const ctx = canvas.getContext("2d");
-    let score = 0;
-    let targetX, targetY;
+// 切换板块
+function showSection(id){
+  document.querySelectorAll("section").forEach(s=>s.style.display="none");
+  document.getElementById(id).style.display="block";
+}
 
-    function resizeCanvas(){
-        canvas.width = canvas.clientWidth;
-        canvas.height = canvas.clientHeight;
-    }
-    resizeCanvas();
-    window.addEventListener("resize",resizeCanvas);
+// 主题切换
+function toggleTheme(){
+  document.body.classList.toggle("light");
+}
 
-    function spawnTarget(){
-        targetX = Math.random()*(canvas.width-60)+30;
-        targetY = Math.random()*(canvas.height-60)+30;
-    }
-    function draw(){
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-        // 靶心
-        ctx.fillStyle="#ef4444";
-        ctx.beginPath();
-        ctx.arc(targetX,targetY,22,0,Math.PI*2);
-        ctx.fill();
-        ctx.fillStyle="#fff";
-        ctx.beginPath();
-        ctx.arc(targetX,targetY,10,0,Math.PI*2);
-        ctx.fill();
-    }
-    canvas.addEventListener("click",(e)=>{
-        const rect = canvas.getBoundingClientRect();
-        const clickX = e.clientX - rect.left;
-        const clickY = e.clientY - rect.top;
-        const dist = Math.hypot(clickX-targetX, clickY-targetY);
-        if(dist < 22){
-            score++;
-            document.getElementById("score").innerText = score;
-            spawnTarget();
-        }
+// 设置背景色
+function setBg(color){
+  document.body.style.background = color;
+}
+
+// ========== 打字机自我陈述 ==========
+const selfText = `在学习中，我深知思考比获取答案更为重要。面对海量信息与人工智能带来的便利，我不习惯于直接照搬现成结论，而是保持质疑与追问的习惯。课堂上认真钻研，遇到难题主动探究根源；写作与做题时，学会多角度思辨，理清逻辑再得出观点。
+
+我明白，技术可以快速给出解答，却无法替代独立思考。学习的本质，就是不断发现问题、分析问题的过程。日常里，我正视自身不足，及时查漏补缺，稳步夯实各科基础。我始终保有好奇心，愿意主动提出疑问、探索未知。今后我会继续善用工具辅助学习，坚持独立思考，在不断发问与求索中持续成长，拓宽认知的边界。`;
+let typeIdx = 0;
+function typeWrite(){
+  if(typeIdx < selfText.length){
+    document.getElementById("typeText").innerText += selfText[typeIdx];
+    typeIdx++;
+    setTimeout(typeWrite,40);
+  }
+}
+typeWrite();
+
+// ========== 粒子背景 ==========
+let particleOn = true;
+const pCanvas = document.getElementById("particleCanvas");
+const pCtx = pCanvas.getContext("2d");
+let particles = [];
+function resizeP(){pCanvas.width=window.innerWidth;pCanvas.height=window.innerHeight;}
+resizeP();
+window.addEventListener("resize",resizeP);
+class Particle{
+  constructor(){
+    this.x=Math.random()*pCanvas.width;
+    this.y=Math.random()*pCanvas.height;
+    this.vx=(Math.random()-0.5)*1;
+    this.vy=(Math.random()-0.5)*1;
+    this.size=Math.random()*2+1;
+  }
+  update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>pCanvas.width)this.vx*=-1;if(this.y<0||this.y>pCanvas.height)this.vy*=-1;}
+  draw(){pCtx.fillStyle="rgba(255,255,255,0.6)";pCtx.fillRect(this.x,this.y,this.size,this.size);}
+}
+for(let i=0;i<80;i++) particles.push(new Particle());
+function loopParticle(){
+  if(!particleOn) {requestAnimationFrame(loopParticle);return;}
+  pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);
+  particles.forEach(p=>{p.update();p.draw();});
+  requestAnimationFrame(loopParticle);
+}
+loopParticle();
+function toggleParticle(){particleOn=!particleOn;}
+
+// ========== 飘落特效 雪花/樱花 ==========
+let fallType = null;
+const fCanvas = document.getElementById("fallCanvas");
+const fCtx = fCanvas.getContext("2d");
+let fallList = [];
+function resizeF(){fCanvas.width=window.innerWidth;fCanvas.height=window.innerHeight;}
+resizeF();
+window.addEventListener("resize",resizeF);
+function toggleFall(type){fallType=type;fallList=[];}
+function stopFall(){fallType=null;fallList=[];}
+function loopFall(){
+  if(!fallType){requestAnimationFrame(loopFall);return;}
+  if(Math.random()<0.08){
+    fallList.push({
+      x:Math.random()*fCanvas.width,
+      y:-10,
+      speed:Math.random()*1.2+0.4,
+      size:Math.random()*4+2,
+      sway:Math.random()*0.6-0.3
     });
-    function resetGame(){
-        score=0;
-        document.getElementById("score").innerText=0;
-        spawnTarget();
+  }
+  fCtx.clearRect(0,0,fCanvas.width,fCanvas.height);
+  fallList.forEach((fl,idx)=>{
+    fl.y += fl.speed;
+    fl.x += fl.sway;
+    if(fallType==="snow") fCtx.fillStyle="rgba(255,255,255,0.7)";
+    else fCtx.fillStyle="rgba(255,180,200,0.7)";
+    fCtx.beginPath();fCtx.arc(fl.x,fl.y,fl.size,0,Math.PI*2);fCtx.fill();
+    if(fl.y>fCanvas.height) fallList.splice(idx,1);
+  });
+  requestAnimationFrame(loopFall);
+}
+loopFall();
+
+// ========== 名言库 ==========
+const quotes = [
+  "学而不思则罔，思而不学则殆。——孔子",
+  "保持独立思考，不盲从，不人云亦云。",
+  "好奇心是探索世界最好的钥匙。",
+  "技术是工具，思考才是本源。",
+  "路漫漫其修远兮，吾将上下而求索。",
+  "思考的过程，比答案更加珍贵。"
+];
+function getQuote(){
+  const q = quotes[Math.floor(Math.random()*quotes.length)];
+  document.getElementById("quoteBox").innerText = q;
+}
+getQuote();
+
+// ========== 记事本 localStorage ==========
+function saveNote(){
+  localStorage.setItem("note",document.getElementById("noteText").value);
+  alert("已保存");
+}
+function clearNote(){
+  document.getElementById("noteText").value="";
+  localStorage.removeItem("note");
+}
+document.getElementById("noteText").value = localStorage.getItem("note")||"";
+
+// ========== 留言板 ==========
+function addMessage(){
+  const name = document.getElementById("msgName").value.trim()||"匿名";
+  const content = document.getElementById("msgContent").value.trim();
+  if(!content) return alert("请填写留言内容");
+  let msgs = JSON.parse(localStorage.getItem("messages")||"[]");
+  msgs.push({name,content,time:new Date().toLocaleString()});
+  localStorage.setItem("messages",JSON.stringify(msgs));
+  renderMsg();
+  document.getElementById("msgContent").value="";
+}
+function renderMsg(){
+  const msgs = JSON.parse(localStorage.getItem("messages")||"[]");
+  let html = "";
+  msgs.forEach(m=>html += `<div class="msg-item"><strong>${m.name}</strong> <small>${m.time}</small><br>${m.content}</div>`);
+  document.getElementById("msgList").innerHTML = html;
+}
+renderMsg();
+
+// ========== 倒计时 ==========
+function startCountdown(){
+  const t = document.getElementById("countdownTime").value;
+  if(!t) return;
+  function tick(){
+    const diff = new Date(t).getTime() - new Date().getTime();
+    if(diff<=0){document.getElementById("countShow").innerText="时间到！";return;}
+    const d = Math.floor(diff/(1000*60*60*24));
+    const h = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    const m = Math.floor((diff%(1000*60*60))/(1000*60));
+    const s = Math.floor((diff%(1000*60))/1000);
+    document.getElementById("countShow").innerText = `${d}天 ${h}时 ${m}分 ${s}秒`;
+  }
+  tick();
+  setInterval(tick,1000);
+}
+
+// ========== 游戏切换 ==========
+function showGame(gid){
+  document.querySelectorAll("[id^='game-']").forEach(g=>g.style.display="none");
+  document.getElementById("game-"+gid).style.display="block";
+}
+
+// ========== 1.打靶游戏 ==========
+const tCanvas = document.getElementById("targetCanvas");
+const tCtx = tCanvas.getContext("2d");
+let tScore=0;
+function resetTarget(){tScore=0;document.getElementById("targetScore").innerText=0;}
+tCanvas.onclick = function(e){
+  const rect = tCanvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  tCtx.fillStyle="#ff4444";
+  tCtx.beginPath();tCtx.arc(mx,my,12,0,Math.PI*2);tCtx.fill();
+  tScore++;
+  document.getElementById("targetScore").innerText = tScore;
+}
+function drawTarget(){
+  tCtx.clearRect(0,0,tCanvas.width,tCanvas.height);
+  tCtx.fillStyle="#fff";
+  tCtx.beginPath();tCtx.arc(200,150,100,0,Math.PI*2);tCtx.fill();
+  tCtx.fillStyle="#222";
+  tCtx.beginPath();tCtx.arc(200,150,60,0,Math.PI*2);tCtx.fill();
+  tCtx.fillStyle="#ff3333";
+  tCtx.beginPath();tCtx.arc(200,150,25,0,Math.PI*2);tCtx.fill();
+}
+drawTarget();
+
+// ========== 2.贪吃蛇 ==========
+const sCanvas = document.getElementById("snakeCanvas");
+const sCtx = sCanvas.getContext("2d");
+let snake,dir,food,sScore,sLoop;
+function initSnake(){
+  clearInterval(sLoop);
+  snake = [{x:10,y:10}];dir="right";food={x:Math.random()*30|0,y:Math.random()*30|0};sScore=0;
+  document.getElementById("snakeScore").innerText=0;
+  sLoop = setInterval(()=>{
+    let head = {...snake[0]};
+    if(dir==="right") head.x++;
+    if(dir==="left") head.x--;
+    if(dir==="up") head.y--;
+    if(dir==="down") head.y++;
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){
+      sScore++;document.getElementById("snakeScore").innerText=sScore;
+      food={x:Math.random()*30|0,y:Math.random()*30|0};
+    }else snake.pop();
+    if(head.x<0||head.x>=32||head.y<0||head.y>=32||snake.slice(1).some(p=>p.x===head.x&&p.y===head.y)){clearInterval(sLoop);return;}
+    sCtx.fillStyle="#000";sCtx.fillRect(0,0,320,320);
+    sCtx.fillStyle="#4ade80";snake.forEach(p=>sCtx.fillRect(p.x*10,p.y*10,10,10));
+    sCtx.fillStyle="#ff4444";sCtx.fillRect(food.x*10,food.y*10,10,10);
+  },120);
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"&&dir!="left") dir="right";
+  if(e.key==="ArrowLeft"&&dir!="right") dir="left";
+  if(e.key==="ArrowUp"&&dir!="down") dir="up";
+  if(e.key==="ArrowDown"&&dir!="up") dir="down";
+});
+
+// ========== 3.2048 ==========
+let grid = [];
+function init2048(){
+  grid = Array(4).fill(null).map(()=>Array(4).fill(0));
+  add2();add2();render2048();
+}
+function add2(){
+  let empty=[];
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(grid[i][j]===0)empty.push([i,j]);
+  if(empty.length===0)return;
+  const [x,y]=empty[Math.floor(Math.random()*empty.length)];
+  grid[x][y]=Math.random()<0.9?2:4;
+}
+function render2048(){
+  const el = document.getElementById("grid2048");
+  el.innerHTML="";
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+    const c = document.createElement("div");
+    c.className="cell";
+    c.innerText = grid[i][j]||"";
+    el.appendChild(c);
+  }
+}
+function slideRow(row){
+  let arr = row.filter(v=>v!==0);
+  for(let i=0;i<arr.length-1;i++){if(arr[i]===arr[i+1]){arr[i]*=2;arr[i+1]=0;i++;}}
+  arr = arr.filter(v=>v!==0);
+  while(arr.length<4) arr.push(0);
+  return arr;
+}
+function move(dir){
+  let old = JSON.stringify(grid);
+  if(dir==="left") for(let i=0;i<4;i++) grid[i]=slideRow(grid[i]);
+  if(dir==="right") for(let i=0;i<4;i++) grid[i]=slideRow(grid[i].reverse()).reverse();
+  if(dir==="up"){
+    for(let j=0;j<4;j++){
+      let col = [grid[0][j],grid[1][j],grid[2][j],grid[3][j]];
+      col = slideRow(col);
+      for(let i=0;i<4;i++) grid[i][j]=col[i];
     }
-    spawnTarget();
-    function loop(){
-        draw();
-        requestAnimationFrame(loop);
+  }
+  if(dir==="down"){
+    for(let j=0;j<4;j++){
+      let col = [grid[3][j],grid[2][j],grid[1][j],grid[0][j]];
+      col = slideRow(col);
+      for(let i=0;i<4;i++) grid[3-i][j]=col[i];
     }
-    loop();
-</script>
-</body>
-</html>
+  }
+  if(JSON.stringify(grid)!==old) add2();
+  render2048();
+}
+document.addEventListener("keydown",e=>{
+  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){
+    e.preventDefault();
+    move(e.key.replace("Arrow","").toLowerCase());
+  }
+});
+
+// ========== 4.接苹果 ==========
+const aCanvas = document.getElementById("appleCanvas");
+const aCtx = aCanvas.getContext("2d");
+let barX=150,appleY=0,appleX=Math.random()*360,aScore=0,aLoop;
+function resetApple(){
+  clearInterval(aLoop);
+  aScore=0;document.getElementById("appleScore").innerText=0;appleY=0;appleX=Math.random()*360;
+  aLoop = setInterval(()=>{
+    aCtx.fillStyle="#000";aCtx.fillRect(0,0,400,300);
+    aCtx.fillStyle="#44ff66";aCtx.fillRect(barX,270,100,10);
+    aCtx.fillStyle="#ff4444";aCtx.beginPath();aCtx.arc(appleX,appleY,12,0,Math.PI*2);aCtx.fill();
+    appleY += 3;
+    if(appleY>270&&appleX>barX-10&&appleX<barX+110){
+      aScore++;document.getElementById("appleScore").innerText=aScore;appleY=0;appleX=Math.random()*360;
+    }
+    if(appleY>300){appleY=0;appleX=Math.random()*360;}
+  },30);
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft") barX = Math.max(0,barX-12);
+  if(e.key==="ArrowRight") barX = Math.min(300,barX+12);
+});
+
+// ========== 5.消消乐 ==========
+let matchBoard = [];
+const matchColors = ["#ff6b6b","#4ade80","#60a5fa","
