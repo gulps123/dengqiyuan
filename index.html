@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的网站</title>
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
+        body {
+            transition: background 0.6s ease;
+            background: #1a1a2e;
+            color:#fff;
+            min-height:100vh;
+        }
+        .container {max-width:1100px;margin:0 auto;padding:20px;}
+        header {text-align:center;padding:40px 0;}
+        h1 {font-size:32px;margin-bottom:10px;}
+        .subtitle {opacity:0.8;}
+        .card {
+            background:rgba(255,255,255,0.08);
+            border-radius:16px;
+            padding:24px;
+            margin:20px 0;
+            backdrop-filter:blur(6px);
+        }
+        .btn {
+            padding:10px 18px;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+            margin:5px;
+            transition:0.2s;
+        }
+        .btn-primary {background:#4f46e5;color:#fff;}
+        .btn-primary:hover {background:#4338ca;transform:scale(1.02);}
+        .btn-success {background:#10b981;color:#fff;}
+        .btn-warning {background:#f59e0b;color:#000;}
+        .wallpaper-list {
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px,1fr));
+            gap:12px;
+            margin-top:15px;
+        }
+        .wp-item {
+            height:80px;
+            border-radius:10px;
+            cursor:pointer;
+            border:2px solid transparent;
+            transition:0.2s;
+        }
+        .wp-item:hover {border-color:#fff;transform:scale(1.03);}
+        .animate-box {
+            width:120px;height:120px;
+            background:#4f46e5;
+            border-radius:12px;
+            margin:20px 0;
+            animation: moveBox 3s infinite alternate ease-in-out;
+        }
+        @keyframes moveBox {
+            0% {transform:translateX(0) rotate(0deg);}
+            100% {transform:translateX(120px) rotate(180deg);}
+        }
+        .game-area {
+            background:rgba(0,0,0,0.25);
+            border-radius:12px;
+            padding:16px;
+            margin-top:10px;
+        }
+        #targetCanvas {
+            width:100%;
+            height:260px;
+            background:#00000044;
+            border-radius:10px;
+            cursor:crosshair;
+        }
+        .form-item {margin:12px 0;}
+        input,textarea {
+            width:100%;
+            padding:10px;border-radius:8px;border:1px solid #333;
+            background:rgba(255,255,255,0.05);
+            color:#fff;
+            font-size:14px;
+        }
+        .contact {margin-top:10px;color:#e5e7eb;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>我的个人网站</h1>
+            <div class="subtitle">独立思考 · 探索成长</div>
+        </header>
+
+        <!-- 壁纸切换区域 -->
+        <div class="card">
+            <h3>🖼️ 更换壁纸</h3>
+            <div class="wallpaper-list">
+                <div class="wp-item" style="background:#1a1a2e;" onclick="setWallpaper('#1a1a2e')"></div>
+                <div class="wp-item" style="background:#0f172a;" onclick="setWallpaper('#0f172a')"></div>
+                <div class="wp-item" style="background:#111827;" onclick="setWallpaper('#111827')"></div>
+                <div class="wp-item" style="background:#1e293b;" onclick="setWallpaper('#1e293b')"></div>
+                <div class="wp-item" style="background:#062929;" onclick="setWallpaper('#062929')"></div>
+                <div class="wp-item" style="background:#2b1b2b;" onclick="setWallpaper('#2b1b2b')"></div>
+            </div>
+            <p style="margin-top:8px;font-size:13px;opacity:0.7">点击色块切换背景壁纸</p>
+        </div>
+
+        <!-- 动画区域 -->
+        <div class="card">
+            <h3>✨ 动画演示</h3>
+            <div class="animate-box"></div>
+            <p>方块正在自动移动旋转，循环播放动画</p>
+        </div>
+
+        <!-- 打靶小游戏 -->
+        <div class="card">
+            <h3>🎯 打靶小游戏</h3>
+            <div class="game-area">
+                <canvas id="targetCanvas"></canvas>
+                <div style="margin-top:10px;">
+                    <button class="btn btn-success" onclick="resetGame()">重新开始</button>
+                    <span style="margin-left:15px">得分：<span id="score">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 留言表单 -->
+        <div class="card">
+            <h3>📩 联系我</h3>
+            <div class="contact">邮箱：2154069092@qq.com</div>
+            <div class="form-item">
+                <input type="text" placeholder="你的名字">
+            </div>
+            <div class="form-item">
+                <textarea rows="4" placeholder="写下留言"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="alert('留言已准备发送，将唤起邮箱')">发送留言</button>
+        </div>
+    </div>
+
+<script>
+    // 壁纸切换
+    function setWallpaper(color) {
+        document.body.style.background = color;
+        localStorage.setItem("bgColor", color);
+    }
+    // 读取上次保存的壁纸
+    const savedBg = localStorage.getItem("bgColor");
+    if(savedBg) document.body.style.background = savedBg;
+
+    // 打靶游戏
+    const canvas = document.getElementById("targetCanvas");
+    const ctx = canvas.getContext("2d");
+    let score = 0;
+    let targetX, targetY;
+
+    function resizeCanvas(){
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize",resizeCanvas);
+
+    function spawnTarget(){
+        targetX = Math.random()*(canvas.width-60)+30;
+        targetY = Math.random()*(canvas.height-60)+30;
+    }
+    function draw(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        // 靶心
+        ctx.fillStyle="#ef4444";
+        ctx.beginPath();
+        ctx.arc(targetX,targetY,22,0,Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle="#fff";
+        ctx.beginPath();
+        ctx.arc(targetX,targetY,10,0,Math.PI*2);
+        ctx.fill();
+    }
+    canvas.addEventListener("click",(e)=>{
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+        const dist = Math.hypot(clickX-targetX, clickY-targetY);
+        if(dist < 22){
+            score++;
+            document.getElementById("score").innerText = score;
+            spawnTarget();
+        }
+    });
+    function resetGame(){
+        score=0;
+        document.getElementById("score").innerText=0;
+        spawnTarget();
+    }
+    spawnTarget();
+    function loop(){
+        draw();
+        requestAnimationFrame(loop);
+    }
+    loop();
+</script>
+</body>
+</html>
